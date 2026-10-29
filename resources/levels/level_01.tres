@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/level_data.gd" id="1_fq8ci"]
+
+[resource]
+script = ExtResource("1_fq8ci")
+hint_keys = Array[String](["hint.goal", "hint.l1a", "hint.l1b", "hint.l1c", "hint.l1d"])
+machine_ids = Array[int]([3, 0])
+machine_slots = Array[int]([0, 5])
+employee_step_seconds = 50.0
+employee_speed = 60.0
+work_time_min = 10.0
+work_time_max = 18.0
+trips_grace_seconds = 9999.0
+trips_after_grace = 1
+first_break_delay = 4.0
+break_interval_start = 22.0
+break_interval_min = 16.0
+break_interval_decay_per_sec = 0.06
+mess_interval = 9.0
+max_mess_per_machine = 1
+break_warning = 9.0
+anger_penalty = 8.0
+neglect_drain = 0.15

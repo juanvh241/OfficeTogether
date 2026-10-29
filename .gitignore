@@ -1,0 +1,16 @@
+# Godot 4+
+.godot/
+*.translation
+export_credentials.cfg
+/build/
+/android/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Backups y copias restauradas (se guardan aparte, ver docs/BACKUPS.md)
+/backups/
+/restored/

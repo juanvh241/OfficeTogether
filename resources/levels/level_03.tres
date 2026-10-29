@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/level_data.gd" id="1_au1ki"]
+
+[resource]
+script = ExtResource("1_au1ki")
+name_key = "level.name.3"
+duration = 150.0
+hint_keys = Array[String](["hint.l3a"])
+hint_corner = 0
+machine_ids = Array[int]([0, 1, 3, 2])
+machine_slots = Array[int]([4, 1, 2, 5])
+employees_start = 3
+employees_max = 4
+employee_step_seconds = 40.0
+trips_grace_seconds = 20.0
+trips_after_grace = 3
+first_break_delay = 5.0
+break_interval_start = 15.0
+break_interval_min = 9.0
+break_interval_decay_per_sec = 0.08
+max_broken = 3
+mess_interval = 7.0
+max_mess_per_machine = 3
+break_warning = 6.0
+neglect_drain = 0.45
+modifiers = Array[String](["mod.slippery"])
+modifier_first_delay = 55.0

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dh30lkkph0vok"
+path="res://.godot/imported/music menu.mp3-3199679c2c0dbb7b9e04e16d6f6bb43e.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/music menu.mp3"
+dest_files=["res://.godot/imported/music menu.mp3-3199679c2c0dbb7b9e04e16d6f6bb43e.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

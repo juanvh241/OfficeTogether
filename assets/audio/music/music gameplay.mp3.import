@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cciw5xpgr3y1d"
+path="res://.godot/imported/music gameplay.mp3-c09e0c6c5b0b19e18c45fdb2c851af61.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/music gameplay.mp3"
+dest_files=["res://.godot/imported/music gameplay.mp3-c09e0c6c5b0b19e18c45fdb2c851af61.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
