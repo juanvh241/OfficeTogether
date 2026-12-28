@@ -10,7 +10,7 @@ Hecho en **Godot 4.7.2** para una game jam de 48 horas.
 Abrir la carpeta en Godot 4.7.2 y ejecutar (F5), o usar la build en `build/windows/OfficeTogether.exe`.
 Controles: **J1** WASD + E (cancelar Q) · **J2** flechas + Enter (cancelar Retroceso) · Pausa Esc/P.
 Mandos: mando 0 = J1, mando 1 = J2 (cruceta o stick izquierdo, A interactuar, B cancelar, Start pausa).
-Modos: **infinito**, **niveles** (3 por ahora), **1 contra 1** (pantalla dividida) y **sabotaje**.
+Modos: **infinito** y **niveles** (3 niveles por ahora).
 
 ## Documentación
 | Archivo | Contenido |

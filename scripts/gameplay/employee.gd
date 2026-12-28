@@ -133,7 +133,7 @@ func _pick_machine() -> Machine:
 	var total: float = 0.0
 	for n in get_tree().get_nodes_in_group("machines"):
 		var m: Machine = n as Machine
-		if m == null or not m.active or m.reserved_by != null or m.office != office:
+		if m == null or not m.active or m.reserved_by != null:
 			continue
 		if m.state == Machine.State.BROKEN:
 			# El jugador tiene un aviso mínimo: si esta avería es reciente y queda cerca, todavía no la "nota".
@@ -178,8 +178,8 @@ func _touching_mess() -> bool:
 	if _angry_this_trip:
 		return false
 	for n in get_tree().get_nodes_in_group("mess"):
-		var m: Mess = n as Mess
-		if m != null and m.office == office and not m.is_queued_for_deletion() and m.global_position.distance_to(global_position) < MESS_TOUCH_DISTANCE:
+		var m: Node2D = n as Node2D
+		if m != null and not m.is_queued_for_deletion() and m.global_position.distance_to(global_position) < MESS_TOUCH_DISTANCE:
 			return true
 	return false
 
@@ -197,7 +197,7 @@ func _get_angry() -> void:
 	_angry_left = 1.4
 	FxBurst.spawn(office, global_position, Color(1.0, 0.3, 0.2), 12, 150.0, 0.45, 0.0)
 	Sfx.play("anger")
-	Game.register_anger(office.side())
+	Game.register_anger()
 	_release_machine()
 	_go_home()
 

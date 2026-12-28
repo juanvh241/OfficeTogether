@@ -9,13 +9,7 @@ signal run_finished(survived: float, best: float, is_record: bool)
 ## Modo niveles: se aguantó el tiempo del nivel (índice, estrellas, segundos).
 signal level_won(index: int, stars: int, survived: float)
 
-## Modo 1v1: un empleado de la oficina `side` (0 = J1, 1 = J2) se enojó.
-signal side_angered(side: int)
-## Modo 1v1: terminó el duelo (ganador 1 o 2; 0 = empate).
-signal duel_finished(winner: int, survived: float)
-
 enum State { MENU, PLAYING, OVER }
-enum Mode { INFINITE, LEVELS, VERSUS, SABOTAGE }
 
 const SETTINGS_PATH: String = "user://settings.cfg"
 const TUNING_PATH: String = "res://resources/tuning.tres"
@@ -23,8 +17,6 @@ const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 const SETTINGS_SCENE: String = "res://scenes/ui/settings.tscn"
 const CREDITS_SCENE: String = "res://scenes/ui/credits.tscn"
 const GAME_SCENE: String = "res://scenes/game.tscn"
-const VERSUS_SCENE: String = "res://scenes/versus.tscn"
-const VERSUS_TUNING_PATH: String = "res://resources/tuning_versus.tres"
 const MODE_SCENE: String = "res://scenes/ui/mode_select.tscn"
 const LEVELS_SCENE: String = "res://scenes/ui/level_select.tscn"
 const LEVEL_PATTERN: String = "res://resources/levels/level_%02d.tres"
@@ -32,12 +24,7 @@ const LEVEL_PATTERN: String = "res://resources/levels/level_%02d.tres"
 ## Balance base (infinito). `tuning` es el activo: en un nivel es una copia con sus cambios.
 var base_tuning: GameTuning
 var tuning: GameTuning
-## Modo de la partida actual.
-var mode: Mode = Mode.INFINITE
-## Modo 1v1: paciencia de cada oficina (0 = J1, 1 = J2) y quién ganó.
-var side_patience: Array[float] = [100.0, 100.0]
-var winner: int = 0
-## Nivel en juego (null = sin nivel).
+## Nivel en juego (null = modo infinito).
 var level: LevelData = null
 var level_index: int = -1
 var won: bool = false
@@ -65,7 +52,6 @@ var blackout: bool = false
 var persist_enabled: bool = true
 
 var _since_anger: float = 0.0
-var _side_since: Array[float] = [0.0, 0.0]
 var _pace_seen: int = 0
 var _levels: Array[LevelData] = []
 
@@ -86,9 +72,6 @@ func _process(delta: float) -> void:
 	if state != State.PLAYING:
 		return
 	survived += delta
-	if mode == Mode.VERSUS:
-		_process_versus(delta)
-		return
 	_since_anger += delta
 	var ages: Array[float] = problem_ages()
 	_update_patience(delta, ages)
@@ -98,10 +81,6 @@ func _process(delta: float) -> void:
 		_update_goal(delta, ages)
 		if state != State.PLAYING:
 			return
-	_update_pace()
-
-
-func _update_pace() -> void:
 	var step: int = pace_level()
 	if step > _pace_seen:
 		_pace_seen = step
@@ -109,33 +88,18 @@ func _update_pace() -> void:
 			pace_increased.emit(step)
 
 
-## Modo 1v1: cada oficina tiene su propia paciencia, con las mismas reglas que la compartida.
-func _process_versus(delta: float) -> void:
-	for side in 2:
-		_side_since[side] += delta
-		side_patience[side] = _patience_after(side_patience[side], _side_since[side], problem_ages(side), delta)
-	_check_duel()
-	if state == State.PLAYING:
-		_update_pace()
-
-
 ## Cuánto lleva sin atenderse cada problema de la oficina (máquinas rotas y manchas), en segundos.
-## `side` (solo 1v1) limita la cuenta a una de las dos oficinas; -1 = todas.
-func problem_ages(side: int = -1) -> Array[float]:
+func problem_ages() -> Array[float]:
 	var ages: Array[float] = []
 	for n in get_tree().get_nodes_in_group("machines"):
 		var m: Machine = n as Machine
-		if m != null and m.state == Machine.State.BROKEN and _in_side(m, side):
+		if m != null and m.state == Machine.State.BROKEN:
 			ages.append(m.broken_age)
 	for n in get_tree().get_nodes_in_group("mess"):
 		var ms: Mess = n as Mess
-		if ms != null and not ms.is_queued_for_deletion() and _in_side(ms, side):
+		if ms != null and not ms.is_queued_for_deletion():
 			ages.append(ms.age)
 	return ages
-
-
-func _in_side(it: Interactable, side: int) -> bool:
-	return side < 0 or (it.office != null and it.office.side() == side)
 
 
 ## Cuántos problemas llevan al menos `seconds` sin atenderse.
@@ -149,25 +113,17 @@ func neglected(ages: Array[float], seconds: float) -> int:
 
 ## Paciencia: el descuido la desgasta y, mientras haya problemas, casi no se recupera.
 func _update_patience(delta: float, ages: Array[float]) -> void:
-	var before: float = patience
-	patience = _patience_after(patience, _since_anger, ages, delta)
-	if patience != before:
-		patience_changed.emit(patience, tuning.patience_max)
-	if patience <= 0.0:
-		_end_run()
-
-
-## Paciencia que queda después de `delta` segundos (desgaste por descuido y recuperación).
-func _patience_after(value: float, since_anger: float, ages: Array[float], delta: float) -> float:
 	var drain: float = minf(neglected(ages, tuning.neglect_delay) * tuning.neglect_drain_per_second, tuning.neglect_drain_cap)
 	if drain > 0.0:
-		value = maxf(value - drain * delta, 0.0)
-		if value <= 0.0:
-			return 0.0
-	if since_anger >= tuning.regen_delay and value < tuning.patience_max:
+		patience = maxf(patience - drain * delta, 0.0)
+		patience_changed.emit(patience, tuning.patience_max)
+		if patience <= 0.0:
+			_end_run()
+			return
+	if _since_anger >= tuning.regen_delay and patience < tuning.patience_max:
 		var regen_scale: float = 1.0 if ages.is_empty() else tuning.regen_with_problems_scale
-		value = minf(value + tuning.regen_per_second * regen_scale * delta, tuning.patience_max)
-	return value
+		patience = minf(patience + tuning.regen_per_second * regen_scale * delta, tuning.patience_max)
+		patience_changed.emit(patience, tuning.patience_max)
 
 
 ## Meta de los niveles: la productividad sube mientras la oficina funciona y frena (o retrocede) si hay
@@ -221,34 +177,13 @@ func is_level_unlocked(index: int) -> bool:
 
 ## Modo infinito: balance base, sin final.
 func play_infinite() -> void:
-	mode = Mode.INFINITE
 	level = null
 	level_index = -1
 	tuning = base_tuning
 
 
-## Modo sabotaje: el infinito de siempre, pero compitiendo por puntos y con trampas al rival.
-func play_sabotage() -> void:
-	play_infinite()
-	mode = Mode.SABOTAGE
-
-
-## Modo 1v1: pantalla dividida, una oficina por jugador, con su propio balance.
-func play_versus() -> void:
-	play_infinite()
-	mode = Mode.VERSUS
-	if ResourceLoader.exists(VERSUS_TUNING_PATH):
-		tuning = load(VERSUS_TUNING_PATH) as GameTuning
-
-
-## Escena de juego del modo elegido (para empezar y para reiniciar).
-func run_scene() -> String:
-	return VERSUS_SCENE if mode == Mode.VERSUS else GAME_SCENE
-
-
 ## Modo niveles: copia del balance base con los cambios del nivel.
 func play_level(index: int) -> void:
-	mode = Mode.LEVELS
 	level = _levels[index]
 	level_index = index
 	tuning = base_tuning.duplicate() as GameTuning
@@ -324,9 +259,6 @@ func clear_modifiers() -> void:
 
 
 func start_run() -> void:
-	side_patience = [tuning.patience_max, tuning.patience_max]
-	_side_since = [0.0, 0.0]
-	winner = 0
 	productivity = 0.0
 	time_up = false
 	patience = tuning.patience_max
@@ -341,15 +273,8 @@ func start_run() -> void:
 
 
 ## Un empleado llegó a una máquina rota/sucia y se enojó.
-## En el 1v1 `side` dice en qué oficina fue y baja solo la paciencia de ese jugador.
-func register_anger(side: int = 0) -> void:
+func register_anger() -> void:
 	if state != State.PLAYING:
-		return
-	if mode == Mode.VERSUS:
-		side_patience[side] = maxf(side_patience[side] - anger_penalty_now(), 0.0)
-		_side_since[side] = 0.0
-		side_angered.emit(side)
-		_check_duel()
 		return
 	patience = maxf(patience - anger_penalty_now(), 0.0)
 	_since_anger = 0.0
@@ -359,24 +284,10 @@ func register_anger(side: int = 0) -> void:
 		_end_run()
 
 
-## Modo 1v1: pierde el primero que se queda sin paciencia.
-func _check_duel() -> void:
-	var out1: bool = side_patience[0] <= 0.0
-	var out2: bool = side_patience[1] <= 0.0
-	if not out1 and not out2:
-		return
-	winner = 0 if out1 and out2 else (2 if out1 else 1)
-	state = State.OVER
-	clear_modifiers()
-	Sfx.play("win")
-	get_tree().paused = true
-	duel_finished.emit(winner, survived)
-
-
 func _end_run() -> void:
 	state = State.OVER
 	clear_modifiers()
-	var is_record: bool = mode == Mode.INFINITE and survived > best_time
+	var is_record: bool = level == null and survived > best_time
 	if is_record:
 		best_time = survived
 	save_settings()
@@ -388,7 +299,7 @@ func _end_run() -> void:
 func goto_scene(path: String) -> void:
 	get_tree().paused = false
 	state = State.MENU
-	Sfx.play_music("gameplay" if path in [GAME_SCENE, VERSUS_SCENE] else "menu")
+	Sfx.play_music("gameplay" if path == GAME_SCENE else "menu")
 	get_tree().change_scene_to_file(path)
 
 

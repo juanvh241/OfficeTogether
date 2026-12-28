@@ -10,6 +10,7 @@ static var force_variant: int = -1
 const KINDS: Array[String] = ["paper", "coffee", "water", "chips", "cable"]
 
 var source: Machine = null
+var office: Office = null
 var spot_index: int = -1
 ## Qué tipo de suciedad es: "paper", "coffee", "water", "chips" o "cable".
 var kind: String = "paper"

@@ -8,17 +8,16 @@ Formato de cada entrada: **qué se hizo → por qué/qué decidió el equipo →
 
 ---
 
-## Sin versión (rama local `local/modos-nuevos`) — 1 contra 1, Sabotaje, corte de luz y minijuegos nuevos
+## Sin versión (rama local `local/modos-nuevos`) — Corte de luz, minijuegos nuevos, servidor de a dos e íconos de modo
 - **Estado: a prueba, sin subir a GitHub.** Lautaro lo había hecho en su PC y lo perdió al formatearla; se rehízo de cero a partir de su descripción. Lo que no estaba definido se decidió acá y está marcado como *(a validar)*.
-- **Selector de modos:** cuatro tarjetas con ícono (`ModeIcon`): infinito (∞), niveles (escalera con bandera), 1 contra 1 (pantalla partida) y sabotaje (bomba).
-- **1 contra 1:** pantalla dividida, cada jugador en su propia oficina con su paciencia; pierde el primero que se queda sin paciencia. La cámara sigue de costado al jugador y unas insignias en el borde avisan de lo roto o sucio fuera de vista. Los eventos son los mismos y a la vez para los dos. Balance propio en `resources/tuning_versus.tres` *(a validar)*.
-- **Sabotaje:** el infinito de siempre en una sola oficina, compitiendo por puntos (arreglos + limpiezas). Cada 2 tareas se gana una trampa y se tira con la tecla de cancelar estando libre: banana (patina, 6 s), pegamento (lento, 5 s), mareo (movimiento invertido, 5 s) o abrochadora (quieto 2 s y pierde la tarea). Después de sufrir una hay 4 s de respiro. Al acabarse la paciencia compartida gana el que sumó más. No toca el récord *(reglas a validar)*.
-- **Corte de luz** (`mod.blackout`): evento nuevo; todo oscuro salvo un círculo alrededor de cada jugador. Entra en el sorteo del infinito, del sabotaje y del 1 contra 1; los niveles no cambian.
+- **Selector de modos:** las tarjetas ahora tienen ícono (`ModeIcon`): infinito (∞) y niveles (escalera con bandera).
+- **Corte de luz** (`mod.blackout`): evento nuevo; todo oscuro salvo un círculo alrededor de cada jugador. Entra en el sorteo del infinito; los niveles no cambian.
 - **Minijuegos:** limpiar con **esponja** (moverla y frotar 3 manchas marrones, 7 s) y reparar **cables** (unir cada cable con el enchufe de su color; errarle reinicia). Salen al azar junto con los anteriores, también en los niveles.
-- **Servidor:** máquina nueva que se arregla **entre los dos**, apretando interactuar por turnos (10 veces en 8 s). Reemplaza a la cafetera del centro arriba en el infinito y tira cables sueltos. En 1 contra 1 y sabotaje sigue la cafetera, porque nadie puede contar con ayuda.
+- **Servidor:** máquina nueva que se arregla **entre los dos**, apretando interactuar por turnos (10 veces en 8 s). Reemplaza a la cafetera del centro arriba en el infinito y tira cables sueltos.
+- **Modos 1 contra 1 (pantalla dividida) y sabotaje, descartados:** se hicieron y Lautaro pidió sacarlos el mismo día. Si se quieren recuperar, están completos en el backup 0002 (etiqueta `backup-0002`).
 - **Arreglo de paso:** cerca del borde de arriba el panel del minijuego quedaba tapado por la barra superior; ahora pasa abajo desde y < 216.
-- **Verificación:** `modes_test` nueva (cables, esponja, servidor, corte de luz, sabotaje, 1 contra 1 y teclas al azar en los dos modos de duelo), `ui_test`, `look_test`, `layout_test` y `smoke_test` adaptadas; las 17 baterías en 0 fallas. Capturas revisadas a 720p y en ventana grande. `balance_sim` en el infinito: promedios de 2:48 a 2:55, dentro de lo medido en v0.11 (2:36 a 3:56). **No se probó** con personas, con mandos físicos ni con `level_sim`; el balance de 1 contra 1 y sabotaje no está medido. No se exportó build.
-- **Archivos nuevos:** `scripts/gameplay/{versus,versus_hud,sabotage,blackout,offscreen_marks,clean_sponge_minigame,repair_cables_minigame,repair_coop_minigame}.gd`, `scripts/ui/mode_icon.gd`, `assets/shaders/blackout.gdshader`, `scenes/versus.tscn`, `resources/tuning_versus.tres`, `modes_test`.
+- **Verificación:** `modes_test` nueva (cables, esponja, servidor, corte de luz), `ui_test`, `look_test`, `layout_test` y `smoke_test` adaptadas; las 17 baterías en 0 fallas. Capturas revisadas a 720p y en ventana grande. `balance_sim` en el infinito: promedios de 2:48 a 2:55, dentro de lo medido en v0.11 (2:36 a 3:56). **No se probó** con personas, con mandos físicos ni con `level_sim`. No se exportó build.
+- **Archivos nuevos:** `scripts/gameplay/{blackout,clean_sponge_minigame,repair_cables_minigame,repair_coop_minigame}.gd`, `scripts/ui/mode_icon.gd`, `assets/shaders/blackout.gdshader`, `modes_test`.
 
 ---
 

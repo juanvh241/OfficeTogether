@@ -87,19 +87,6 @@ extends Resource
 ## Corte de luz: radio (px) que se ve alrededor de cada jugador.
 @export var blackout_radius: float = 125.0
 
-@export_group("Sabotaje")
-## Tareas que hay que completar para ganar una trampa.
-@export var sabotage_tasks: int = 2
-## Cuánto dura cada trampa sobre el rival (segundos).
-@export var sabotage_banana_time: float = 6.0
-@export var sabotage_glue_time: float = 5.0
-@export var sabotage_dizzy_time: float = 5.0
-@export var sabotage_stapler_time: float = 2.0
-## Velocidad del jugador con pegamento (1 = normal).
-@export var sabotage_glue_speed: float = 0.4
-## Después de sufrir una trampa, segundos en los que no lo afecta otra.
-@export var sabotage_shield_time: float = 4.0
-
 @export_group("Ritmo creciente de empleados")
 ## Cada tantos segundos los empleados se apuran un escalón más.
 @export var pace_step_seconds: float = 60.0

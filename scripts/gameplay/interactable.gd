@@ -2,8 +2,6 @@ class_name Interactable
 extends Node2D
 ## Base de todo lo que un jugador puede reparar o limpiar.
 
-## Oficina a la que pertenece (en el 1v1 hay dos a la vez).
-var office: Office = null
 ## Jugador que está usando este objeto ahora (bloquea al otro).
 var occupant: Player = null
 ## Distancia (centro del objeto) a la que un jugador puede interactuar.

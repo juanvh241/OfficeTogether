@@ -19,6 +19,7 @@ var node_id: int = -1
 var reserved_by: Employee = null
 ## En los niveles iniciales algunas máquinas están fuera de servicio.
 var active: bool = true
+var office: Office = null
 ## Manchas (o papeles en vuelo) que esta máquina tiene activas.
 var mess_count: int = 0
 ## Segundos restantes en los que no puede volver a romperse (recién reparada).

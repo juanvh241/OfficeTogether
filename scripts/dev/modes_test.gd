@@ -1,6 +1,5 @@
 extends Node
-## Prueba de los modos y mecánicas nuevas: esponja, cables, servidor de a dos, corte de luz,
-## sabotaje y 1v1 a pantalla dividida (incluye teclas al azar en los dos modos de duelo):
+## Prueba de las mecánicas nuevas: esponja, cables, servidor de a dos y corte de luz:
 ##   godot --headless --fixed-fps 60 res://scenes/dev/modes_test.tscn
 
 const ACTIONS: Array[String] = ["left", "right", "up", "down", "interact", "cancel"]
@@ -89,8 +88,6 @@ func _run() -> void:
 	await _test_sponge()
 	await _test_coop()
 	await _test_blackout()
-	await _test_sabotage()
-	await _test_versus()
 	release_all()
 	game.play_infinite()
 	print("RESULTADO: %d fallas" % failures)
@@ -120,6 +117,7 @@ func _test_cables() -> void:
 	check(mg._used.is_empty() and mg._cooldown_left <= 0.0, "cables: después del error se empieza de nuevo")
 	p1.cancel_task()
 	printer.on_task_success()
+	Machine.force_variant = -1
 
 
 func _test_sponge() -> void:
@@ -209,153 +207,3 @@ func _test_blackout() -> void:
 	await frames(40)
 	check(not game.blackout and not dark.visible, "corte de luz: vuelve la luz sola")
 	Modifiers.force_key = ""
-
-
-func _test_sabotage() -> void:
-	game.play_sabotage()
-	await new_office()
-	check(not office.machines.any(func(m: Machine) -> bool: return m.needs_two), "sabotaje: no hay máquinas que necesiten ayuda del rival")
-	Machine.force_variant = 2
-	var printer: Machine = office.machines[0]
-	Sabotage.force_key = "sab.stapler"
-	for i in game.tuning.sabotage_tasks:
-		printer.break_down()
-		p1.global_position = printer.use_point
-		p1.start_task(printer)
-		await solve(p1)
-	check(p1.trap == "sab.stapler" and p1.score() == game.tuning.sabotage_tasks, "sabotaje: cada %d tareas se gana una trampa" % game.tuning.sabotage_tasks)
-	printer.break_down()
-	p2.global_position = printer.use_point
-	p2.start_task(printer)
-	p1.global_position = Vector2(450, 383)
-	await frames(3)
-	await pulse("p1_cancel")
-	check(p1.trap == "", "sabotaje: cancelar sin tarea tira la trampa")
-	await frames(40)
-	check(p2.affliction == "sab.stapler" and p2.state == Player.State.FREE, "sabotaje: la abrochadora frena al rival y le corta la tarea")
-	var stuck: Vector2 = p2.global_position
-	Input.action_press("p2_right")
-	await frames(30)
-	check(p2.global_position.distance_to(stuck) < 2.0, "sabotaje: abrochado no se puede mover")
-	await frames(int(game.tuning.sabotage_stapler_time * 60.0))
-	check(p2.global_position.x > stuck.x + 10.0 and p2.affliction == "", "sabotaje: el efecto se pasa solo")
-	Input.action_release("p2_right")
-	p2.suffer("sab.glue")
-	check(p2.affliction == "", "sabotaje: hay un respiro después de cada trampa")
-	p2.shield_left = 0.0
-	var walked: Dictionary = {}
-	for key in ["", "sab.glue", "sab.dizzy", "sab.banana"]:
-		p2.affliction = key
-		p2.affliction_left = 5.0
-		p2.velocity = Vector2.ZERO
-		p2.global_position = Vector2(640, 500)
-		await frames(3)
-		Input.action_press("p2_right")
-		await frames(30)
-		walked[key] = p2.global_position.x - 640.0
-		Input.action_release("p2_right")
-		await frames(5)
-	check(walked["sab.glue"] < walked[""] * 0.6 and walked["sab.glue"] > 5.0, "sabotaje: el pegamento frena (%.0f contra %.0f px)" % [walked["sab.glue"], walked[""]])
-	check(walked["sab.dizzy"] < -20.0, "sabotaje: el mareo invierte el movimiento")
-	check(walked["sab.banana"] < walked[""] * 0.9, "sabotaje: la banana hace patinar")
-	p2.affliction = ""
-	Sabotage.force_key = ""
-	# Fin: gana el que tiene más puntos y no toca el récord del infinito
-	var record: float = game.best_time
-	game.survived = record + 500.0
-	game.patience = 1.0
-	game.register_anger()
-	await frames(5)
-	check(game.state == 2 and game.best_time == record, "sabotaje: no pisa el récord del infinito")
-	check(has_label("¡Gana Jugador 1!"), "sabotaje: gana el que hizo más tareas")
-	await _fuzz(office, "sabotaje", func() -> void:
-		game.play_sabotage()
-		await new_office()
-		for c in office.get_children():
-			if c is Director or c is Modifiers:
-				c.set_process(true))
-	office.free()
-	Machine.force_variant = -1
-
-
-func has_label(text: String) -> bool:
-	return find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text == text)
-
-
-var versus: Versus
-
-
-func new_versus() -> void:
-	if is_instance_valid(versus):
-		versus.free()
-	get_tree().paused = false
-	game.play_versus()
-	versus = (load("res://scenes/versus.tscn") as PackedScene).instantiate() as Versus
-	add_child(versus)
-	await frames(3)
-
-
-func _test_versus() -> void:
-	await new_versus()
-	for o in versus.offices:
-		quiet(o)
-	versus.modifiers.set_process(false)
-	var a: Office = versus.offices[0]
-	var b: Office = versus.offices[1]
-	check(a.players.size() == 1 and b.players.size() == 1 and a.players[0].id == 1 and b.players[0].id == 2, "1v1: cada oficina tiene a su jugador")
-	check(a.get_world_2d() != b.get_world_2d(), "1v1: cada oficina tiene su propio mundo físico")
-	check(not a.machines.any(func(m: Machine) -> bool: return m.needs_two), "1v1: no hay máquinas de a dos")
-	var b_before: Vector2 = b.players[0].global_position
-	Input.action_press("p1_right")
-	await frames(120)
-	Input.action_release("p1_right")
-	check(a.players[0].global_position.x > 520.0 and b.players[0].global_position == b_before, "1v1: cada uno mueve solo a su jugador")
-	a.players[0].global_position = Vector2(1200, 300)
-	await frames(90)
-	check(a.view_rect().has_point(a.players[0].global_position) and a.view_rect().end.x <= 1281.0, "1v1: la cámara sigue al jugador sin salirse del mapa")
-	# La avería de una oficina no existe para la otra
-	a.machines[1].break_down()
-	b.players[0].global_position = b.machines[1].use_point
-	await frames(3)
-	check(b.players[0].hint == null and b.count_problems() == 0 and a.count_problems() == 1, "1v1: los problemas de una oficina no pasan a la otra")
-	a.machines[1].broken_age = 999.0
-	await frames(60)
-	check(game.side_patience[0] < 100.0 and game.side_patience[1] == 100.0, "1v1: el descuido baja solo la paciencia propia")
-	game.register_anger(1)
-	check(game.side_patience[1] < 91.0 and game.state == 1, "1v1: el enojo baja la paciencia de esa oficina")
-	Modifiers.force_key = "mod.blackout"
-	versus.modifiers.set_process(true)
-	versus.modifiers.countdown = 0.05
-	await frames(40)
-	check(a.find_children("*", "Blackout", true, false)[0].visible and b.find_children("*", "Blackout", true, false)[0].visible, "1v1: los eventos les tocan a los dos")
-	Modifiers.force_key = ""
-	game.side_patience[1] = 1.0
-	game.register_anger(1)
-	await frames(5)
-	check(game.state == 2 and game.winner == 1 and get_tree().paused, "1v1: pierde el primero que se queda sin paciencia")
-	check(has_label("¡Gana Jugador 1!") and has_label("Jugador 2 se quedó sin paciencia"), "1v1: la pantalla final dice quién ganó y por qué")
-	check(not game.blackout, "1v1: al terminar vuelve la luz")
-	await new_versus()
-	await _fuzz(versus, "1v1", new_versus)
-	versus.free()
-
-
-## Teclas al azar de los dos jugadores hasta que termine la partida.
-func _fuzz(_scene: Node, label: String, restart: Callable) -> void:
-	Engine.time_scale = 4.0
-	for round in 2:
-		await restart.call()
-		var n: int = 0
-		while game.state == 1 and n < 6000:
-			n += 1
-			for pid in [1, 2]:
-				var act: String = "p%d_%s" % [pid, ACTIONS.pick_random()]
-				if randf() < 0.5:
-					Input.action_press(act)
-				else:
-					Input.action_release(act)
-			await get_tree().process_frame
-		check(game.state == 2, "%s: con teclas al azar la partida termina sola (%d s)" % [label, int(game.survived)])
-		release_all()
-	Engine.time_scale = 1.0
-	get_tree().paused = false

@@ -115,7 +115,7 @@ func _run() -> void:
 	find_button("Jugar").pressed.emit()
 	await frames(15)
 	check(has_text("ELEGÍ UN MODO"), "Jugar abre la elección de modo")
-	for card_name in ["Modo infinito", "Modo niveles", "1 contra 1", "Sabotaje"]:
+	for card_name in ["Modo infinito", "Modo niveles"]:
 		var card: Button = find_card(card_name)
 		check(card != null and card.find_children("*", "ModeIcon", true, false).size() == 1, "está el modo '%s' con su ícono" % card_name)
 	await event("ui_cancel")
@@ -171,29 +171,6 @@ func _run() -> void:
 	find_button("Menú principal").pressed.emit()
 	await frames(20)
 	check(has_text("OFFICE") and has_text("TOGETHER") and not get_tree().paused, "Menú principal desde la pausa")
-
-	# 1v1 y sabotaje desde el menú
-	find_button("Jugar").pressed.emit()
-	await frames(15)
-	find_card("1 contra 1").pressed.emit()
-	await frames(20)
-	check(get_tree().current_scene is Versus and game.state == 1, "1 contra 1 abre la pantalla dividida")
-	await event("pause")
-	check(get_tree().paused and find_button("Reiniciar") != null, "el 1 contra 1 se puede pausar")
-	find_button("Reiniciar").pressed.emit()
-	await frames(20)
-	check(get_tree().current_scene is Versus and game.survived < 1.0, "Reiniciar en el 1 contra 1 vuelve al 1 contra 1")
-	await event("pause")
-	find_button("Menú principal").pressed.emit()
-	await frames(20)
-	find_button("Jugar").pressed.emit()
-	await frames(15)
-	find_card("Sabotaje").pressed.emit()
-	await frames(20)
-	check(get_tree().current_scene is Office and game.mode == Game.Mode.SABOTAGE, "Sabotaje abre la oficina compartida")
-	await event("pause")
-	find_button("Menú principal").pressed.emit()
-	await frames(20)
 
 	# Modo niveles desde el menú: selección, bloqueo lineal y arranque del nivel 1
 	game.level_stars.clear()
