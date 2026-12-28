@@ -7,12 +7,13 @@ signal started(key: String)
 signal ended
 
 ## Claves de los modificadores disponibles (se elige uno al azar, sin repetir el anterior).
-const POOL: Array[String] = ["mod.slippery", "mod.reversed", "mod.overload"]
+const POOL: Array[String] = ["mod.slippery", "mod.reversed", "mod.overload", "mod.blackout"]
 ## Color del cartel y del velo de pantalla de cada modificador.
 const COLORS: Dictionary = {
 	"mod.slippery": Color(0.55, 0.88, 1.0),
 	"mod.reversed": Color(0.8, 0.6, 1.0),
 	"mod.overload": Color(1.0, 0.6, 0.35),
+	"mod.blackout": Color(1.0, 0.93, 0.55),
 }
 
 ## Solo para pruebas: fuerza un modificador concreto. "" = al azar.
@@ -94,3 +95,5 @@ func _apply(key: String, on: bool) -> void:
 			Game.reversed = on
 		"mod.overload":
 			Game.overload = on
+		"mod.blackout":
+			Game.blackout = on

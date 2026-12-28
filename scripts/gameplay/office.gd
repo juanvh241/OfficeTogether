@@ -11,12 +11,13 @@ const V_LINES: Array[float] = [250.0, 500.0, 750.0, 1030.0]
 const H_LINES: Array[float] = [190.0, 320.0, 445.0, 570.0]
 const CORRIDOR_WIDTH: float = 46.0
 
-## Tipos de máquina (el número es el de `LevelData.machine_ids`): 0 impresora, 1 expendedora, 2 cafetera, 3 dispenser.
+## Tipos de máquina (el número es el de `LevelData.machine_ids`): 0 impresora, 1 expendedora, 2 cafetera, 3 dispenser, 4 servidor (se arregla de a dos).
 const MACHINE_TYPES: Array[Dictionary] = [
 	{"name": "machine.printer", "color": Color(0.55, 0.6, 0.7)},
 	{"name": "machine.vending", "color": Color(0.62, 0.5, 0.78)},
 	{"name": "machine.coffee", "color": Color(0.65, 0.45, 0.35)},
 	{"name": "machine.water", "color": Color(0.4, 0.65, 0.75)},
+	{"name": "machine.server", "color": Color(0.47, 0.5, 0.66), "needs_two": true},
 ]
 
 ## Lugares donde puede ir una máquina: 0 arriba-izquierda, 1 arriba-derecha, 2 abajo-izquierda,
@@ -33,6 +34,10 @@ const MACHINE_SLOTS: Array[Dictionary] = [
 
 ## Modo infinito: seis máquinas (tipo, lugar). Las primeras cuatro mantienen su orden histórico.
 const INFINITE_LAYOUT: Array[Vector2i] = [
+	Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 3), Vector2i(4, 4), Vector2i(0, 5),
+]
+## 1v1 y sabotaje: igual, pero con otra cafetera en vez del servidor (nadie puede contar con ayuda).
+const DUEL_LAYOUT: Array[Vector2i] = [
 	Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 3), Vector2i(2, 4), Vector2i(0, 5),
 ]
 
@@ -61,6 +66,11 @@ var graph: PathGraph
 var spots: Dictionary = {}
 
 var modifiers: Modifiers
+## 1v1: jugador (1 o 2) dueño de esta oficina. 0 = oficina normal, con los dos.
+## Con dueño no arma HUD, eventos ni pantallas (de eso se ocupa `Versus`) y la cámara lo sigue.
+var solo_id: int = 0
+## Tamaño de la vista de cada mitad de la pantalla dividida.
+const SPLIT_VIEW: Vector2 = Vector2(637, 629)
 
 var _overlay: Overlay
 var _camera: Camera2D
@@ -80,21 +90,34 @@ func _ready() -> void:
 	var director := Director.new()
 	director.office = self
 	add_child(director)
-	modifiers = Modifiers.new()
-	add_child(modifiers)
-	var hud := Hud.new()
-	hud.modifiers = modifiers
-	add_child(hud)
+	var blackout := Blackout.new()
+	blackout.office = self
+	add_child(blackout)
 
 	_camera = Camera2D.new()
 	_camera.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	add_child(_camera)
+	if solo_id > 0:
+		_camera.position = _camera_goal()
+		var marks := OffscreenMarks.new()
+		marks.office = self
+		add_child(marks)
+		Game.side_angered.connect(_on_side_angered)
+		return
+
+	modifiers = Modifiers.new()
+	add_child(modifiers)
+	var hud := Hud.new()
+	hud.modifiers = modifiers
+	hud.players = players
+	add_child(hud)
+
 	Game.employee_angered.connect(_on_anger)
 
 	_overlay = Overlay.new()
 	add_child(_overlay)
 	_overlay.resume_requested.connect(_resume)
-	_overlay.restart_requested.connect(func() -> void: Game.goto_scene(Game.GAME_SCENE))
+	_overlay.restart_requested.connect(func() -> void: Game.goto_scene(Game.run_scene()))
 	_overlay.menu_requested.connect(func() -> void: Game.goto_scene(Game.back_scene()))
 	_overlay.next_requested.connect(_on_next_level)
 	Game.level_won.connect(_on_level_won)
@@ -103,7 +126,33 @@ func _ready() -> void:
 	Game.start_run()
 
 
+func _process(delta: float) -> void:
+	if solo_id > 0:
+		_camera.position = _camera.position.lerp(_camera_goal(), 1.0 - exp(-9.0 * delta))
+
+
+## La oficina entra entera de alto: la cámara solo se mueve de costado, siguiendo al jugador.
+func _camera_goal() -> Vector2:
+	return Vector2(clampf(players[0].position.x - SPLIT_VIEW.x / 2.0, 0.0, SCREEN.x - SPLIT_VIEW.x), 66.0)
+
+
+func view_rect() -> Rect2:
+	return Rect2(_camera.position, SPLIT_VIEW)
+
+
+## Índice de la oficina en el 1v1 (0 = J1, 1 = J2); en los demás modos siempre 0.
+func side() -> int:
+	return maxi(solo_id - 1, 0)
+
+
+func _on_side_angered(angry_side: int) -> void:
+	if angry_side == side():
+		_on_anger()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if solo_id > 0:
+		return
 	if event.is_action_pressed("pause") and Game.state == Game.State.PLAYING:
 		get_viewport().set_input_as_handled()
 		get_tree().paused = true
@@ -115,7 +164,7 @@ func _resume() -> void:
 	get_tree().paused = false
 
 
-func _collect_stats() -> Array[Dictionary]:
+func collect_stats() -> Array[Dictionary]:
 	var stats: Array[Dictionary] = []
 	for p in players:
 		stats.append({"id": p.id, "repairs": p.repairs, "cleans": p.cleans, "mistakes": p.mistakes})
@@ -126,12 +175,16 @@ func _on_run_finished(survived: float, best: float, is_record: bool) -> void:
 	var info: Dictionary = {}
 	if Game.level != null:
 		info = {"won": false, "stars": 0, "has_next": false, "time_up": Game.time_up, "productivity": int(Game.productivity)}
-	_overlay.show_game_over(survived, best, is_record, _collect_stats(), info)
+	elif Game.mode == Game.Mode.SABOTAGE:
+		var a: int = players[0].score()
+		var b: int = players[1].score()
+		info = {"winner": 0 if a == b else (1 if a > b else 2), "reason": Lang.t("duel.points") % [a, b]}
+	_overlay.show_game_over(survived, best, is_record, collect_stats(), info)
 
 
 func _on_level_won(index: int, stars: int, survived: float) -> void:
 	var info: Dictionary = {"won": true, "stars": stars, "has_next": index + 1 < Game.level_count()}
-	_overlay.show_game_over(survived, 0.0, false, _collect_stats(), info)
+	_overlay.show_game_over(survived, 0.0, false, collect_stats(), info)
 
 
 func _on_next_level() -> void:
@@ -155,7 +208,10 @@ func employee_count() -> int:
 
 
 func count_problems() -> int:
-	var total: int = get_tree().get_nodes_in_group("mess").size()
+	var total: int = 0
+	for n in get_tree().get_nodes_in_group("mess"):
+		if (n as Mess).office == self:
+			total += 1
 	for m in machines:
 		if m.state == Machine.State.BROKEN:
 			total += 1
@@ -338,13 +394,14 @@ func _build_graph_and_machines() -> void:
 			var slot_id: int = Game.level.machine_slots[i] if i < Game.level.machine_slots.size() else i
 			layout.append(Vector2i(Game.level.machine_ids[i], slot_id))
 	else:
-		layout = INFINITE_LAYOUT.duplicate()
+		layout = (INFINITE_LAYOUT if Game.mode == Game.Mode.INFINITE else DUEL_LAYOUT).duplicate()
 	for entry in layout:
 		var kind: Dictionary = MACHINE_TYPES[entry.x]
 		var slot: Dictionary = MACHINE_SLOTS[entry.y]
 		var m := Machine.new()
 		m.setup(kind["name"], kind["color"], slot["pos"], slot["stub"])
 		m.office = self
+		m.needs_two = kind.get("needs_two", false)
 		m.node_id = stub_id
 		graph.add_point(stub_id, slot["stub"])
 		for link in slot["links"]:
@@ -374,11 +431,20 @@ func _build_desks() -> void:
 
 
 func _spawn_players() -> void:
+	if solo_id > 0:
+		var solo := Player.new()
+		solo.setup(solo_id, Overlay.TEAM_COLORS[solo_id - 1], Vector2(450, 383))
+		solo.office = self
+		add_child(solo)
+		players = [solo]
+		return
 	var p1 := Player.new()
-	p1.setup(1, Color(0.35, 0.65, 1.0), Vector2(450, 383))
+	p1.setup(1, Overlay.TEAM_COLORS[0], Vector2(450, 383))
+	p1.office = self
 	add_child(p1)
 	var p2 := Player.new()
-	p2.setup(2, Color(1.0, 0.55, 0.3), Vector2(800, 383))
+	p2.setup(2, Overlay.TEAM_COLORS[1], Vector2(800, 383))
+	p2.office = self
 	add_child(p2)
 	p1.partner = p2
 	p2.partner = p1

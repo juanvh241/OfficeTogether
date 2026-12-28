@@ -59,7 +59,7 @@ extends Resource
 @export var star3_patience: float = 80.0
 
 @export_group("Eventos")
-## Claves de los modificadores permitidos ("mod.slippery", "mod.reversed", "mod.overload"). Vacío = sin eventos.
+## Claves de los modificadores permitidos ("mod.slippery", "mod.reversed", "mod.overload", "mod.blackout"). Vacío = sin eventos.
 @export var modifiers: Array[String] = []
 @export var modifier_first_delay: float = 60.0
 @export var modifier_interval: float = 40.0

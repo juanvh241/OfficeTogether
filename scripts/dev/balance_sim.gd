@@ -142,7 +142,7 @@ func _step_bot(b: Bot, bots: Array[Bot], dt: float) -> void:
 		goal = (b.target as Machine).use_point
 	var speed: float = SPEED
 	p.global_position = p.global_position.move_toward(goal, speed * dt)
-	if p.global_position.distance_to(goal) < 6.0 and b.target.occupant == null:
+	if p.global_position.distance_to(goal) < 6.0 and b.target.can_join(p):
 		var before: int = p.repairs + p.cleans
 		p.start_task(b.target)
 		b.target = null
@@ -153,14 +153,18 @@ func _pick_target(b: Bot, bots: Array[Bot]) -> Interactable:
 	var taken: Array[Interactable] = []
 	for other in bots:
 		if other != b and other.target != null:
-			taken.append(other.target)
+			if not (other.target is Machine and (other.target as Machine).needs_two):
+				taken.append(other.target)
 		if other != b and other.player.target != null:
-			taken.append(other.player.target)
+			if not other.player.target.can_join(b.player):
+				taken.append(other.player.target)
 	var best: Interactable = null
 	var best_score: float = INF
 	for n in get_tree().get_nodes_in_group("interactable"):
 		var it: Interactable = n as Interactable
-		if it == null or it.is_queued_for_deletion() or not it.is_available() or it.occupant != null or it in taken:
+		if it == null or it.is_queued_for_deletion() or not it.is_available() or not it.can_join(b.player) or it in taken:
+			continue
+		if bots.size() < 2 and it is Machine and (it as Machine).needs_two:
 			continue
 		var score: float = b.player.global_position.distance_to(it.global_position)
 		if it is Machine:
@@ -197,6 +201,8 @@ func _task_input(b: Bot) -> bool:
 		act = CleanScrubMinigame.SIDES[s._expect]
 		if randf() < 0.02:
 			act = CleanScrubMinigame.SIDES[1 - s._expect]
+	elif mg.has_method("bot_action"):
+		act = mg.call("bot_action")
 	if act == "":
 		return false
 	# Torpeza: a veces pulsa cuando no debe

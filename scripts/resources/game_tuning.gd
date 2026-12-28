@@ -47,6 +47,14 @@ extends Resource
 @export var clean_time_limit: float = 5.0
 ## Limpiar (variante 2): alternar izquierda/derecha esta cantidad de veces.
 @export var clean_scrub_count: int = 8
+## Limpiar (variante 3, esponja): tiempo límite, velocidad de la esponja (px/s) y cuántos píxeles
+## hay que frotar encima de una mancha para borrarla.
+@export var clean_sponge_time: float = 7.0
+@export var clean_sponge_speed: float = 190.0
+@export var clean_sponge_rub: float = 60.0
+## Reparar entre los dos (servidor): apretadas por turnos que hacen falta y tiempo para lograrlo.
+@export var repair_coop_count: int = 10
+@export var repair_coop_time: float = 8.0
 
 @export_group("Máquinas")
 @export var mess_interval: float = 7.0
@@ -76,6 +84,21 @@ extends Resource
 @export var overload_interval_scale: float = 0.5
 ## Sobrecarga: además se permite una máquina rota más a la vez y se ensucia ya, no recién en la próxima vuelta.
 @export var overload_extra_broken: int = 1
+## Corte de luz: radio (px) que se ve alrededor de cada jugador.
+@export var blackout_radius: float = 125.0
+
+@export_group("Sabotaje")
+## Tareas que hay que completar para ganar una trampa.
+@export var sabotage_tasks: int = 2
+## Cuánto dura cada trampa sobre el rival (segundos).
+@export var sabotage_banana_time: float = 6.0
+@export var sabotage_glue_time: float = 5.0
+@export var sabotage_dizzy_time: float = 5.0
+@export var sabotage_stapler_time: float = 2.0
+## Velocidad del jugador con pegamento (1 = normal).
+@export var sabotage_glue_speed: float = 0.4
+## Después de sufrir una trampa, segundos en los que no lo afecta otra.
+@export var sabotage_shield_time: float = 4.0
 
 @export_group("Ritmo creciente de empleados")
 ## Cada tantos segundos los empleados se apuran un escalón más.

@@ -89,12 +89,12 @@ func _run() -> void:
 	emp.machine = null
 
 	# --- Cada máquina deja su propia suciedad -----------------------------------------------------
-	var expected_kinds: Dictionary = {"machine.printer": "paper", "machine.vending": "chips", "machine.coffee": "coffee", "machine.water": "water"}
+	var expected_kinds: Dictionary = {"machine.printer": "paper", "machine.vending": "chips", "machine.coffee": "coffee", "machine.water": "water", "machine.server": "cable"}
 	var kinds_ok: bool = true
 	for m in office.machines:
 		if m.mess_kind() != expected_kinds[m.machine_name]:
 			kinds_ok = false
-	check(kinds_ok, "impresora=hojas, expendedora=papas fritas, cafetera=café, dispenser=agua")
+	check(kinds_ok, "impresora=hojas, expendedora=papas fritas, cafetera=café, dispenser=agua, servidor=cables")
 	check(office.machines[1].machine_name == "machine.vending", "la fotocopiadora fue reemplazada por una expendedora")
 	game.tuning.max_mess_total = 999
 	var seen_kinds: Dictionary = {}
@@ -106,7 +106,7 @@ func _run() -> void:
 		var ms: Mess = n as Mess
 		seen_kinds[ms.kind] = true
 		check(ms.source != null and ms.kind == ms.source.mess_kind(), "la mancha de %s es de tipo %s" % [ms.source.machine_name, ms.kind])
-	check(seen_kinds.size() == 4, "aparecen los 4 tipos de suciedad (%s)" % str(seen_kinds.keys()))
+	check(seen_kinds.size() == 5, "aparecen los 5 tipos de suciedad (%s)" % str(seen_kinds.keys()))
 	# Se limpian igual que siempre
 	var p1: Player = office.players[0]
 	for n in get_tree().get_nodes_in_group("mess"):

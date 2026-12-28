@@ -93,6 +93,19 @@ static func wrench(ci: CanvasItem, pos: Vector2, scale: float = 1.0, angle_deg: 
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## Cables sueltos enredados (lo que tira el servidor).
+static func loose_cables(ci: CanvasItem, scale: float = 1.0) -> void:
+	var colors: Array[Color] = [UIStyle.RED, UIStyle.BLUE, UIStyle.YELLOW]
+	for c in 3:
+		var points := PackedVector2Array()
+		for i in 15:
+			var t: float = i / 14.0
+			points.append(Vector2(lerpf(-22, 22, t), sin(t * 7.0 + c * 2.1) * 9.0 + (c - 1) * 4.0) * scale)
+		ci.draw_polyline(points, UIStyle.INK, 7.0 * scale)
+		ci.draw_polyline(points, colors[c], 3.5 * scale)
+		ci.draw_circle(points[14], 4.0 * scale, UIStyle.INK)
+
+
 ## Escoba (limpiar).
 static func broom(ci: CanvasItem, pos: Vector2, scale: float = 1.0) -> void:
 	ci.draw_set_transform(pos, deg_to_rad(25.0), Vector2(scale, scale))

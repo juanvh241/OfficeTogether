@@ -203,6 +203,8 @@ func _task_input(b: Bot) -> bool:
 		act = CleanScrubMinigame.SIDES[s._expect]
 		if randf() < 0.02:
 			act = CleanScrubMinigame.SIDES[1 - s._expect]
+	elif mg.has_method("bot_action"):
+		act = mg.call("bot_action")
 	if act == "":
 		return false
 	# Torpeza: a veces pulsa cuando no debe

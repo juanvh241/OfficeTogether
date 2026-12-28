@@ -87,7 +87,8 @@ func _run() -> void:
 	var names: Dictionary = {}
 	for m in office.machines:
 		names[m.machine_name] = true
-	check(names.size() == 4, "infinito: están los 4 tipos de máquina")
+	check(names.size() == 5, "infinito: están los 5 tipos de máquina")
+	check(office.machines[4].needs_two and office.machines[4].machine_name == "machine.server", "infinito: la del centro arriba es el servidor, que se arregla de a dos")
 	check(office.machines[4].position.x == 625.0 and office.machines[4].position.y < 190.0, "infinito: una máquina en el centro arriba")
 	check(office.machines[5].position.x == 625.0 and office.machines[5].position.y > 570.0, "infinito: una máquina en el centro abajo")
 	var clustered: bool = true

@@ -2,6 +2,11 @@
 
 Lo que el equipo pidió o se habló pero **todavía no está hecho**. Marcar con ✅ al terminar (y pasarlo al changelog).
 
+## A prueba (rama local `local/modos-nuevos`)
+- [ ] Jugar con amigos el 1 contra 1, el sabotaje, el corte de luz, la esponja, los cables y el servidor, y decidir qué queda antes de subirlo.
+- [ ] Ajustar el balance del 1 contra 1 (`tuning_versus.tres`) y las trampas (grupo Sabotaje de `tuning.tres`).
+- [ ] Falta recordar qué más tenía la versión perdida de Lautaro.
+
 ## Próximos pasos probables
 - [ ] Niveles 4 y 5: sumar *movimiento invertido* y *sobrecarga* (los modificadores ya existen en `Modifiers.POOL`).
 - [ ] Exportar build de la v0.9 (modo niveles) cuando el equipo lo pida.

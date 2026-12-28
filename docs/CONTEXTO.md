@@ -26,7 +26,7 @@ la barra se recupera (1,5 %/s). Con 0 se pierde.
 
 - **Reparar** detiene el origen (la máquina deja de lanzar papeles) pero **no** limpia lo ya caído. **Limpiar** quita la suciedad.
 - Cada tarea es un **minijuego corto** que se dibuja sobre la cabeza del jugador (los paneles de los dos se separan solos). Mientras uno trabaja el otro puede moverse. Si un jugador usa un objeto, el otro queda bloqueado ("Ocupado"). Fallar da 1 s de cooldown y reinicia la tarea. Cancelar con la tecla de cancelar.
-- Minijuegos: **Reparar** (a) tocar en la zona verde 3 veces, (b) **estilo Stardew**: mantener apretada la tecla para subir el punto y soltarla para que caiga; la **franja verde (30 % de la barra) se mueve sin parar a 0,36 barras/s y arranca lejos del punto** (hay que seguirla); una barra de progreso (arranca al 30 %) sube en la franja y baja afuera; tocar los bordes no hace perder, solo se pierde si la barra llega a 0. **Limpiar** (a) secuencia de 4 flechas, (b) fregar alternando izquierda/derecha 8 veces. La variante se elige al azar.
+- Minijuegos: **Reparar** (a) tocar en la zona verde 3 veces, (b) **estilo Stardew**: mantener apretada la tecla para subir el punto y soltarla para que caiga; la **franja verde (30 % de la barra) se mueve sin parar a 0,36 barras/s y arranca lejos del punto** (hay que seguirla); una barra de progreso (arranca al 30 %) sube en la franja y baja afuera; tocar los bordes no hace perder, solo se pierde si la barra llega a 0. **Limpiar** (a) secuencia de 4 flechas, (b) fregar alternando izquierda/derecha 8 veces, (c) **esponja**: moverla y frotar 3 manchas marrones. Reparar tiene además (c) **cables**: unir cada uno con el enchufe de su color. La variante se elige al azar.
 - Una máquina recién reparada no se rompe durante 4 s (baja a 2,5 s con el tiempo) y tampoco se rompe mientras un empleado la tiene reservada.
 
 ### Controles (teclado)
@@ -43,6 +43,12 @@ Pausa: `Esc`, `P` o `Start` del mando. Menús: flechas + Enter, `Esc` vuelve atr
 ### Modo infinito
 Sin final; la dificultad crece sola con el tiempo (ver §6). Guarda un récord de tiempo.
 Pantalla final con tiempo sobrevivido, récord y **resultados individuales por jugador** (arreglos, limpiezas, errores y títulos "Manos de oro / Rey de la escoba / El más torpe").
+
+### 1 contra 1 (pantalla dividida)
+Escena `versus.tscn` (`Versus`): dos `Office` con `solo_id` 1 y 2, cada una en su `SubViewport` (mundo físico y cámara propios). La paciencia de cada lado está en `Game.side_patience`; pierde el primero que llega a 0 (`Game.duel_finished`). Eventos, reloj, HUD (`VersusHud`), pausa y resultados son de `Versus`. Balance: `resources/tuning_versus.tres`.
+
+### Sabotaje
+El infinito en una oficina compartida, pero compitiendo por puntos (arreglos + limpiezas). Cada `sabotage_tasks` tareas se gana una trampa (`Sabotage`), que se tira con la tecla de cancelar estando libre. Con la paciencia en 0 gana quien tiene más puntos. No guarda récord.
 
 ### Modo niveles
 Se gana **llenando el medidor de productividad** con la paciencia en pie, antes del tiempo máximo del nivel (`duration × time_limit_factor`, 1,6 por defecto; `duration` es lo que tardaría un equipo perfecto). La productividad sube a `100/duration` por segundo con la oficina sana, se frena por cada problema (máquina rota o mancha) que lleva más de `goal_grace` (8 s) sin atender y retrocede despacio si hay varios. Si se acaba el tiempo sin llenarla se pierde ("¡Se acabó el tiempo!"). Estrellas: por la paciencia restante, como antes. **Estrellas** según la paciencia que queda (≥80 % = 3, ≥50 % = 2, si no 1). **Desbloqueo lineal**: ganar un nivel abre el siguiente. El progreso (estrellas) se guarda.
@@ -61,7 +67,7 @@ Cada nivel es un archivo editable en `resources/levels/level_NN.tres` (clase `Le
 
 Área jugable `AREA = Rect2(16, 64, 1248, 630)`. Los **pasillos** son una grilla: líneas verticales en x = 250, 500, 750, 1030 y horizontales en y = 190, 320, 445, 570 (ancho 46). Los jugadores caminan **libres** por todo el mapa; los pasillos son las rutas de los empleados.
 
-- **6 lugares para máquinas** (`Office.MACHINE_SLOTS`): 0 arriba-izq. (110,190), 1 arriba-der. (1170,190), 2 abajo-izq. (110,570), 3 abajo-der. (1170,570), 4 **centro arriba** (625,135, se usa desde el pasillo en (625,190)) y 5 **centro abajo** (625,628, se usa desde (625,570)). Los tipos (`Office.MACHINE_TYPES`): impresora → hojas, expendedora → papas fritas, cafetera → café, dispenser → agua; cada máquina deja su propia suciedad. La expendedora y el dispenser son altos y van solo en las esquinas. **Modo infinito: las 6** (impresora, expendedora, cafetera, dispenser en las esquinas + cafetera arriba al centro e impresora abajo al centro). **Niveles: solo las necesarias**, con su lugar elegido para obligar a cruzar el mapa. El `Director` reparte las averías según zona (izquierda / centro / derecha) y distancia a los jugadores libres.
+- **6 lugares para máquinas** (`Office.MACHINE_SLOTS`): 0 arriba-izq. (110,190), 1 arriba-der. (1170,190), 2 abajo-izq. (110,570), 3 abajo-der. (1170,570), 4 **centro arriba** (625,135, se usa desde el pasillo en (625,190)) y 5 **centro abajo** (625,628, se usa desde (625,570)). Los tipos (`Office.MACHINE_TYPES`): impresora → hojas, expendedora → papas fritas, cafetera → café, dispenser → agua; cada máquina deja su propia suciedad. La expendedora y el dispenser son altos y van solo en las esquinas. **Modo infinito: las 6** (impresora, expendedora, cafetera, dispenser en las esquinas + **servidor** arriba al centro, que se arregla entre los dos, e impresora abajo al centro). En 1 contra 1 y sabotaje hay una cafetera en vez del servidor (`DUEL_LAYOUT`). **Niveles: solo las necesarias**, con su lugar elegido para obligar a cruzar el mapa. El `Director` reparte las averías según zona (izquierda / centro / derecha) y distancia a los jugadores libres.
 - **4 puestos** de empleado **juntos en el bloque del centro** (en dos filas de dos, escritorios de 84×32 en (579,361), (671,361), (579,405), (671,405)). Los de la fila de arriba trabajan de pie en el pasillo y=320 y los de abajo en el y=445, pegados a su mesa. Así la máquina más cercana a cualquier puesto queda a unos 330 px de ruta (4,4 s) y las de las esquinas a 600 px o más.
 - **Suciedad en muchos lugares, SOLO sobre las rutas de los empleados** (ya no hay 5 puntos fijos): cada papel elige un lugar nuevo entre ~120 candidatos repartidos a lo largo de todos los tramos que caminan los empleados (el grafo de pasillos, con sus cruces). Nunca cae en la alfombra, ni fuera de las rutas, ni pegado a una máquina o a su punto de uso; deja al menos 70 px entre manchas. Máximo 7 manchas a la vez (`max_mess_total`). Los 5 puntos del boceto original eran solo un ejemplo.
 - Los jugadores arrancan a los lados del grupo de escritorios, dentro de los bloques vecinos (fuera de los pasillos, para no trabar a los empleados): J1 (450,383), J2 (800,383).
@@ -86,6 +92,7 @@ Todo vive en `resources/tuning.tres` (clase `GameTuning`, valores por defecto en
   - *Suelo resbaladizo* (10 s): el movimiento tiene inercia.
   - *Movimiento invertido* (7 s): invierte **solo el movimiento** (caminar); las teclas de los minijuegos no cambian. (Antes se llamaba "controles invertidos"; la clave interna sigue siendo `mod.reversed`.)
   - *Sobrecarga de oficina* (10 s): averías y suciedad al doble de velocidad **ya desde el primer segundo** (acorta los temporizadores en curso: rompe una máquina enseguida y las rotas ensucian ya), permite una máquina rota más a la vez y +1 mancha por máquina; las máquinas sanas parpadean en naranja.
+  - *Corte de luz* (10 s, `mod.blackout`): oscuridad (`Blackout`, con shader) salvo un círculo de `blackout_radius` alrededor de cada jugador.
 - Calibración con bots (equipos de "bots" que juegan de verdad): pareja buena ≈ 5:45, normal ≈ 6:15, solo ≈ 3:15, floja ≈ 3:20 (ver §10; es estocástico, usarlo como tendencia).
 
 ## 7. Arquitectura
@@ -160,6 +167,7 @@ Ejecutar una prueba: `Godot --headless --fixed-fps 60 --path <proyecto> res://sc
 | `music_test` | Música de fondo: pistas en bucle, volúmenes, fundido cruzado y cambio menú ↔ partida. |
 | `pad_test` | Mandos: cruceta y stick mueven a su jugador (mando 0 = J1, mando 1 = J2), A interactúa, B cancela, Start pausa, menús, teclado intacto, carteles A/B y ancho de la barra de controles. |
 | `goal_test` | Descuido (desgaste y regeneración de la paciencia) y meta de los niveles (productividad, victoria, derrota por tiempo). |
+| `modes_test` | Cables, esponja, servidor de a dos, corte de luz, sabotaje y 1 contra 1, con teclas al azar en los dos modos de duelo. |
 | `idle_sim` | **Simulación de no tocar nada**: el infinito y los niveles tienen que perder (tarda ~5 min). |
 | `entry_test` | Entrada de empleados desde fuera de la pantalla, enojo que dura hasta volver al escritorio y animaciones de reparar/limpiar. |
 | `shot` (no es una prueba) | `SHOT_SCENE=res://... SHOT_OUT=ruta.png godot --path . res://scenes/dev/shot.tscn` saca una captura (necesita ventana). |
@@ -188,7 +196,8 @@ Cada versión relevante se comprime en `build/OfficeTogether_windows_vX.Y.zip`. 
 5. Cualquier cosa que cambie `Game.tuning` debe hacerse **antes** de instanciar `Office` (Director, Modifiers y Hud leen el balance en `_ready`).
 6. `Player.scale` se anima al completar tareas; no depender de su escala.
 7. Los tests deben usar `persist_enabled = false`; si no, pisan el récord real.
-8. El historial de cambios lo llevan los **backups numerados** (zip + git local, ver `BACKUPS.md`): hacer uno antes y otro después de cada cambio.
+8. En el 1 contra 1 hay **dos oficinas a la vez**: todo lo que recorra los grupos `machines`, `mess` o `interactable` tiene que filtrar por `office`. Los nodos dentro de un `SubViewport` no reciben `_input`: `Versus` se lo pasa a los jugadores.
+9. El historial de cambios lo llevan los **backups numerados** (zip + git local, ver `BACKUPS.md`): hacer uno antes y otro después de cada cambio.
 
 ## 13. Decisiones de diseño tomadas con el equipo
 

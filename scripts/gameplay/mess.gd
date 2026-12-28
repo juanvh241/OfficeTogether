@@ -1,18 +1,17 @@
 class_name Mess
 extends Interactable
 ## Suciedad en el piso. Cada máquina deja la suya: papeles (impresora), café (cafetera),
-## agua (dispenser) o bolsas de papas fritas (expendedora). Se limpia con el minijuego de limpieza.
+## agua (dispenser), bolsas de papas fritas (expendedora) o cables sueltos (servidor). Se limpia con el minijuego de limpieza.
 
-## Solo para pruebas: fuerza una variante de minijuego (0 o 1). -1 = al azar.
+## Solo para pruebas: fuerza una variante de minijuego (0 flechas, 1 fregar, 2 esponja). -1 = al azar.
 static var force_variant: int = -1
 
 ## Tipos de suciedad disponibles.
-const KINDS: Array[String] = ["paper", "coffee", "water", "chips"]
+const KINDS: Array[String] = ["paper", "coffee", "water", "chips", "cable"]
 
 var source: Machine = null
-var office: Office = null
 var spot_index: int = -1
-## Qué tipo de suciedad es: "paper", "coffee", "water" o "chips".
+## Qué tipo de suciedad es: "paper", "coffee", "water", "chips" o "cable".
 var kind: String = "paper"
 
 var _items: Array[Dictionary] = []
@@ -32,6 +31,8 @@ static func splash_color(mess_kind: String) -> Color:
 			return Color(0.45, 0.78, 1.0)
 		"chips":
 			return Color(1.0, 0.82, 0.25)
+		"cable":
+			return Color(0.55, 0.6, 0.7)
 	return Color(0.9, 0.9, 0.85)
 
 
@@ -56,6 +57,8 @@ func _ready() -> void:
 				})
 			for i in 4:
 				_drops.append({"pos": Vector2(randf_range(-26, 26), randf_range(-14, 18)), "r": randf_range(3.5, 5.0)})
+		"cable":
+			pass
 		_:
 			_blob = _make_puddle(randf_range(17.0, 23.0))
 			for i in 4:
@@ -73,10 +76,12 @@ func task_label() -> String:
 
 
 func create_minigame() -> Minigame:
-	var variant: int = force_variant if force_variant >= 0 else randi() % 2
+	var variant: int = force_variant if force_variant >= 0 else randi() % 3
 	if variant == 0:
 		return CleanMinigame.new()
-	return CleanScrubMinigame.new()
+	if variant == 1:
+		return CleanScrubMinigame.new()
+	return CleanSpongeMinigame.new()
 
 
 func on_task_success() -> void:
@@ -115,6 +120,8 @@ func _draw() -> void:
 			_draw_puddle(Color(0.45, 0.78, 1.0), Color(1, 1, 1, 0.7))
 		"chips":
 			_draw_chips()
+		"cable":
+			GameDraw.loose_cables(self)
 		_:
 			_draw_papers()
 	GameDraw.task_badge(self, Vector2(0, -34), false, _time)

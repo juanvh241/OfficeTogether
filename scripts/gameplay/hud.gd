@@ -20,6 +20,9 @@ var _hint_bar: Label
 var _hint_note: PanelContainer
 var _hint_label: Label
 var _hint_index: int = 0
+## Modo sabotaje: jugadores cuyos puntos se muestran (los pasa `Office`).
+var players: Array[Player] = []
+var _score_labels: Array[Label] = []
 var _flash: ColorRect
 var _ice: ColorRect
 var _shown: float = 100.0
@@ -164,6 +167,22 @@ func _ready() -> void:
 		_hint_note.modulate.a = 0.0
 		_root.add_child(_hint_note)
 
+	# Modo sabotaje: puntos de cada jugador
+	if Game.mode == Game.Mode.SABOTAGE:
+		var score_row := HBoxContainer.new()
+		score_row.add_theme_constant_override("separation", 10)
+		score_row.position = Vector2(866, 12)
+		for i in 2:
+			var tag := PanelContainer.new()
+			tag.add_theme_stylebox_override("panel", UIStyle.with_margins(UIStyle.box(Overlay.TEAM_COLORS[i], 8, 4, true, Vector2(4, 5)), 8, 0, 8, 3))
+			tag.custom_minimum_size = Vector2(72, 0)
+			var score_label: Label = UIStyle.label("0", 28, UIStyle.INK, true)
+			score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tag.add_child(score_label)
+			score_row.add_child(tag)
+			_score_labels.append(score_label)
+		_root.add_child(score_row)
+
 	# Aviso del ritmo de empleados
 	_pace_label = UIStyle.label("", 28, UIStyle.YELLOW, true, 10)
 	_pace_label.position = Vector2(0, 156)
@@ -189,6 +208,8 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_shown = move_toward(_shown, _target, 120.0 * delta)
 	_bar.value = _shown
+	for i in _score_labels.size():
+		_score_labels[i].text = str(players[i].score())
 	if Game.level != null:
 		# En los niveles el reloj cuenta hacia atrás lo que falta para ganar
 		_time_label.text = Game.format_time(maxf(Game.goal_time_limit() - Game.survived, 0.0))
@@ -250,7 +271,8 @@ func _update_event() -> void:
 		_banner.text = "%s  %d" % [Lang.t(modifiers.active_key), int(ceil(modifiers.active_left))]
 		var tint: Color = modifiers.active_color()
 		_banner.add_theme_color_override("font_color", tint)
-		_ice.color = Color(tint.r, tint.g, tint.b, 0.10)
+		# El corte de luz ya oscurece la oficina: sin velo de color
+		_ice.color = Color(tint.r, tint.g, tint.b, 0.0 if modifiers.active_key == "mod.blackout" else 0.10)
 	else:
 		_banner.visible = false
 		_ice.color.a = 0.0
@@ -290,4 +312,5 @@ func _controls_hint() -> String:
 	var pads: Array[int] = Input.get_connected_joypads()
 	var j1: String = Lang.t("hud.hint_j1_pad") if pads.has(0) else Lang.t("hud.hint_j1_kb")
 	var j2: String = Lang.t("hud.hint_j2_pad") if pads.has(1) else Lang.t("hud.hint_j2_kb")
-	return "%s      %s      %s" % [j1, j2, Lang.t("hud.hint_pause")]
+	var line: String = "%s      %s      %s" % [j1, j2, Lang.t("hud.hint_pause")]
+	return Lang.t("hud.hint_trap") + "      " + line if Game.mode == Game.Mode.SABOTAGE else line

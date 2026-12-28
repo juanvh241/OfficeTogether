@@ -59,6 +59,8 @@ func _draw() -> void:
 			draw_rect(Rect2(-9, -13, 18, 26), UIStyle.YELLOW)
 			draw_rect(Rect2(-6, -4, 12, 8), UIStyle.RED)
 			draw_rect(Rect2(-9, -13, 18, 26), UIStyle.INK, false, 3.0)
+		"cable":
+			GameDraw.loose_cables(self, 0.7)
 		_:
 			draw_rect(Rect2(-8, -11, 16, 22), Color(0.99, 0.97, 0.9))
 			draw_rect(Rect2(-8, -11, 16, 22), UIStyle.INK, false, 3.0)

@@ -6,7 +6,7 @@ enum State { OK, BROKEN }
 
 const SIZE: Vector2 = Vector2(90, 60)
 
-## Solo para pruebas: fuerza una variante de minijuego (0 o 1). -1 = al azar.
+## Solo para pruebas: fuerza una variante de minijuego (0 zona verde, 1 mantener, 2 cables). -1 = al azar.
 static var force_variant: int = -1
 
 ## Clave de traducción (ej. "machine.printer").
@@ -19,11 +19,18 @@ var node_id: int = -1
 var reserved_by: Employee = null
 ## En los niveles iniciales algunas máquinas están fuera de servicio.
 var active: bool = true
-var office: Office = null
 ## Manchas (o papeles en vuelo) que esta máquina tiene activas.
 var mess_count: int = 0
 ## Segundos restantes en los que no puede volver a romperse (recién reparada).
 var grace_left: float = 0.0
+## Máquina que solo se arregla entre los dos jugadores a la vez (el servidor).
+var needs_two: bool = false
+## Segundo jugador trabajando en una máquina de a dos.
+var helper: Player = null
+## Arreglo de a dos: bombeos hechos, a quién le toca (id de jugador) y tiempo que queda.
+var coop_count: int = 0
+var coop_turn: int = 1
+var coop_time: float = 0.0
 ## Segundos que lleva rota (0 si está bien): los empleados esperan a que cumpla el aviso mínimo.
 var broken_age: float = 0.0
 
@@ -82,6 +89,8 @@ func mess_kind() -> String:
 			return "water"
 		"machine.vending":
 			return "chips"
+		"machine.server":
+			return "cable"
 	return "paper"
 
 
@@ -118,14 +127,60 @@ func is_available() -> bool:
 
 
 func task_label() -> String:
+	if needs_two:
+		return "task.help" if occupant != null else "task.repair_two"
 	return "task.repair"
 
 
+func can_join(player: Player) -> bool:
+	if not needs_two:
+		return occupant == null
+	return occupant == null or (helper == null and occupant != player)
+
+
+func join(player: Player) -> void:
+	if occupant == null:
+		occupant = player
+	else:
+		helper = player
+	reset_coop()
+
+
+## Si se va uno, el otro queda esperando ayuda.
+func leave(player: Player) -> void:
+	if occupant == player:
+		occupant = helper
+		helper = null
+	elif helper == player:
+		helper = null
+	reset_coop()
+
+
+func has_crew() -> bool:
+	return occupant != null and helper != null
+
+
+func crewmate_of(player: Player) -> Player:
+	return helper if player == occupant else occupant
+
+
+func reset_coop() -> void:
+	coop_count = 0
+	coop_turn = occupant.id if occupant != null else 1
+	coop_time = Game.tuning.repair_coop_time
+
+
 func create_minigame() -> Minigame:
-	var variant: int = force_variant if force_variant >= 0 else randi() % 2
+	if needs_two:
+		var coop := RepairCoopMinigame.new()
+		coop.machine = self
+		return coop
+	var variant: int = force_variant if force_variant >= 0 else randi() % 3
 	if variant == 0:
 		return RepairMinigame.new()
-	return RepairHoldMinigame.new()
+	if variant == 1:
+		return RepairHoldMinigame.new()
+	return RepairCablesMinigame.new()
 
 
 func on_task_success() -> void:
@@ -199,6 +254,16 @@ func _draw() -> void:
 			GameDraw.ink_rect(self, body, fill)
 			GameDraw.ink_circle(self, body.position + Vector2(45, 36), 7.0, UIStyle.RED if broken else UIStyle.BLUE, 3.0, false)
 			badge_y = -84.0
+		"machine.server":
+			# Rack con bandejas y lucecitas que parpadean (rojas si está caído)
+			GameDraw.ink_rect(self, body, fill)
+			for row in 3:
+				var tray := Rect2(body.position + Vector2(8, 7 + row * 16), Vector2(58, 13))
+				GameDraw.ink_rect(self, tray, UIStyle.INK.lightened(0.12), 2.0, false)
+				for led in 4:
+					var on: bool = sin(_time * (5.0 + led) + row * 2.0 + led) > 0.0
+					var led_color: Color = (UIStyle.RED if broken else UIStyle.GREEN) if on else Color(0.3, 0.3, 0.36)
+					draw_circle(tray.position + Vector2(10 + led * 12, 6.5), 3.0, led_color)
 		_:
 			GameDraw.ink_rect(self, body, fill)
 
@@ -229,7 +294,11 @@ func _draw() -> void:
 		var a0: float = i * TAU / 6.0
 		draw_arc(spot, 13.0, a0, a0 + TAU / 12.0, 4, Color(1, 1, 1, 0.45), 3.0)
 	if broken:
-		GameDraw.task_badge(self, Vector2(0, badge_y), true, _time)
+		GameDraw.task_badge(self, Vector2(-14 if needs_two else 0, badge_y), true, _time)
+		if needs_two:
+			# Dos llaves: hacen falta los dos jugadores
+			GameDraw.task_badge(self, Vector2(16, badge_y), true, _time + 0.4)
+			GameDraw.bubble(self, "x2", Vector2(48, badge_y), 17, UIStyle.YELLOW, true)
 
 
 ## Máquina fuera de servicio: gris, tapada con cinta de peligro y sin interacción.

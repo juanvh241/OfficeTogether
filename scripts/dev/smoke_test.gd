@@ -317,11 +317,11 @@ func _run() -> void:
 		valid = valid and (m.active_key in Modifiers.POOL)
 		seen[m.active_key] = true
 		m._end()
-	check(valid and seen.size() == 3, "el sorteo cubre los 3 modificadores (%d)" % seen.size())
+	check(valid and seen.size() == Modifiers.POOL.size(), "el sorteo cubre los %d modificadores (%d)" % [Modifiers.POOL.size(), seen.size()])
 	m.free()
 	game.slippery = false
 	game.reversed = false
-	game.overload = false
+	game.clear_modifiers()
 
 	# Ritmo creciente: cada minuto los empleados se apuran un escalón
 	var base_speed: float = game.tuning.employee_speed

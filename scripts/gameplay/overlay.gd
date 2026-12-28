@@ -10,6 +10,9 @@ signal next_requested
 
 const PLAYER_COLORS: Array[Color] = [Color(0.78, 0.89, 1.0), Color(1.0, 0.85, 0.68)]
 
+## Color de cada jugador en la partida.
+const TEAM_COLORS: Array[Color] = [Color(0.35, 0.65, 1.0), Color(1.0, 0.55, 0.3)]
+
 var _root: Control
 var _pause_open: bool = false
 
@@ -48,10 +51,12 @@ func show_pause() -> void:
 
 ## stats: un Dictionary por jugador con id, repairs, cleans y mistakes.
 ## level_info (solo en modo niveles): {"won": bool, "stars": int, "has_next": bool}.
+## En los modos de duelo (1v1 y sabotaje): {"winner": 1, 2 o 0 si hay empate, "reason": texto}.
 func show_game_over(survived: float, best: float, is_record: bool, stats: Array[Dictionary], level_info: Dictionary = {}) -> void:
 	var panel: PanelContainer = _open(0.0)
 	_pause_open = false
-	var in_level: bool = not level_info.is_empty()
+	var in_duel: bool = level_info.has("winner")
+	var in_level: bool = not level_info.is_empty() and not in_duel
 	var won: bool = bool(level_info.get("won", false))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
@@ -60,12 +65,17 @@ func show_game_over(survived: float, best: float, is_record: bool, stats: Array[
 	# Sello con el resultado: verde si se ganó el nivel, rojo si se acabó la paciencia
 	var stamp := PanelContainer.new()
 	var stamp_color: Color = UIStyle.GREEN if won else UIStyle.RED
+	var duel_winner: int = int(level_info.get("winner", 0))
+	if in_duel:
+		stamp_color = TEAM_COLORS[duel_winner - 1] if duel_winner > 0 else UIStyle.YELLOW
 	stamp.add_theme_stylebox_override("panel", UIStyle.with_margins(UIStyle.box(stamp_color, 8, 5, true, Vector2(6, 7)), 26, 6, 26, 10))
 	stamp.rotation_degrees = -2.5
 	stamp.resized.connect(func() -> void: stamp.pivot_offset = stamp.size / 2.0)
 	stamp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var time_up: bool = bool(level_info.get("time_up", false))
 	var stamp_text: String = Lang.t("result.level_done") if won else (Lang.t("over.timeup") if time_up else Lang.t("over.title"))
+	if in_duel:
+		stamp_text = Lang.t("duel.winner") % (Lang.t("stats.player") % duel_winner) if duel_winner > 0 else Lang.t("duel.tie")
 	stamp.add_child(UIStyle.label(stamp_text, 44, UIStyle.PAPER, true, 8))
 	box.add_child(stamp)
 
@@ -84,6 +94,11 @@ func show_game_over(survived: float, best: float, is_record: bool, stats: Array[
 			var lost_label: Label = UIStyle.label(lost_text, 30, Color(UIStyle.INK, 0.8))
 			lost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			box.add_child(lost_label)
+	elif in_duel:
+		for line in [String(level_info.get("reason", "")), Lang.t("duel.time") % Game.format_time(survived)]:
+			var duel_label: Label = UIStyle.label(line, 32, UIStyle.INK, line == level_info.get("reason", ""))
+			duel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			box.add_child(duel_label)
 	else:
 		var survived_label: Label = UIStyle.label(Lang.t("over.survived") % Game.format_time(survived), 44, UIStyle.INK, true)
 		survived_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
