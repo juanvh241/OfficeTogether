@@ -26,6 +26,7 @@ siga sin haber visto el chat.
 - **Sesión en la nube:** el chat pasó de su PC a la nube para seguirlo desde otros dispositivos. Ahí no está instalado Godot ni están los zips de `backups/`.
 - **Esta bitácora:** pidió llevar registro de las charlas en el repo para que el resto del equipo tenga el contexto y no solo los cambios.
 - **Subida a GitHub:** autorizó subir la rama aparte con la bitácora y los cambios del juego, para que el equipo pueda verlos y probarlos. `main` no se toca.
+- **Instructivo para el equipo:** pidió un archivo para que cada compañero se lo pase a su Claude, con el contexto de la bitácora y cómo bajar la rama, leerla y escribir en ella. Se le entregó por el chat. Propuesta: cada uno trabaja en su propia rama y después se juntan.
 
 ## 28/12/2026 — Lautaro
 - **Punto de partida:** había hecho cambios que perdió al formatear la PC y pidió rehacerlos a partir de su descripción: íconos en los modos, 1 contra 1 con pantalla dividida, sabotaje, corte de luz tipo Among Us, limpiar con esponja, reparar cables y una máquina que se arregla entre los dos. Se rehízo todo.
