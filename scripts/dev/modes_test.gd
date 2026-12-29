@@ -4,6 +4,9 @@ extends Node
 
 const ACTIONS: Array[String] = ["left", "right", "up", "down", "interact", "cancel"]
 
+## Desde qué distancia (px) se acerca la punta al enchufe en la prueba.
+const PLUG_START: float = 30.0
+
 var failures: int = 0
 var game: Node
 var office: Office
@@ -108,13 +111,21 @@ func _test_cables() -> void:
 	p1.start_task(printer)
 	await frames(20)
 	var mg: RepairCablesMinigame = p1.minigame as RepairCablesMinigame
-	while mg.bot_action() == "interact":
-		await pulse("p1_down")
+	check(mg._index == 0, "cables: empieza por el de arriba")
 	var before: int = p1.mistakes
+	var start: Vector2 = mg._tip
 	await pulse("p1_interact")
-	check(p1.mistakes == before + 1 and mg._cooldown_left > 0.0, "cables: unir otro color es un error")
-	await frames(75)
-	check(mg._used.is_empty() and mg._cooldown_left <= 0.0, "cables: después del error se empieza de nuevo")
+	check(mg._tip == start and mg._used.is_empty() and p1.mistakes == before, "cables: apretar interactuar no hace falta ni molesta")
+	# Lleva la punta a un enchufe de otro color: no se conecta ni cuenta como error
+	var wrong: int = (mg._right.find(mg._left[0]) + 2) % 4
+	mg._tip = mg._socket(wrong)
+	await frames(5)
+	check(mg._used.is_empty() and p1.mistakes == before, "cables: el enchufe de otro color no hace nada")
+	mg._tip = mg._socket(mg._right.find(mg._left[0])) - Vector2(PLUG_START, 0)
+	Input.action_press("p1_right")
+	await frames(20)
+	Input.action_release("p1_right")
+	check(mg._used.size() == 1 and mg._index == 1, "cables: al llegar a su enchufe se conecta solo y viene el siguiente")
 	p1.cancel_task()
 	printer.on_task_success()
 	Machine.force_variant = -1

@@ -52,6 +52,8 @@ extends Resource
 @export var clean_sponge_time: float = 7.0
 @export var clean_sponge_speed: float = 190.0
 @export var clean_sponge_rub: float = 60.0
+## Reparar (variante 3, cables): velocidad de la punta del cable (px/s).
+@export var repair_cables_speed: float = 190.0
 ## Reparar entre los dos (servidor): apretadas por turnos que hacen falta y tiempo para lograrlo.
 @export var repair_coop_count: int = 10
 @export var repair_coop_time: float = 8.0

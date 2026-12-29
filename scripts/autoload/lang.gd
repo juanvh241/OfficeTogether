@@ -203,9 +203,9 @@ const TEXT: Dictionary = {
 		"pt": "LIMPAR · esfregue as manchas",
 	},
 	"mg.repair_cables": {
-		"es": "REPARAR · uní los colores (↑ ↓)",
-		"en": "REPAIR · match the colors (↑ ↓)",
-		"pt": "REPARAR · ligue as cores (↑ ↓)",
+		"es": "REPARAR · uní los colores",
+		"en": "REPAIR · match the colors",
+		"pt": "REPARAR · ligue as cores",
 	},
 	"mg.repair_coop": {
 		"es": "ENTRE LOS DOS · uno y uno",
