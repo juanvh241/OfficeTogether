@@ -18,6 +18,10 @@ siga sin haber visto el chat.
 
 ---
 
+## 29/12/2026 — Ham Austin
+- **Contexto:** pidió que su Claude lea siempre la bitácora antes de trabajar y le pasó el instructivo del equipo. Se leyó la rama `local/modos-nuevos-l6eu2t` sin cambiar el juego.
+- **Probar lo nuevo:** pidió una guía para abrir la rama en Godot 4.7.2. Se le pasaron los pasos; **todavía no contó resultados**.
+
 ## 29/12/2026 — Lautaro
 - **Cables, cambio de mecánica:** pidió que el juego vaya dando los cables de arriba hacia abajo y que uno solo mueva la punta, sin apretar nada. Hecho: se conecta sola al llegar al enchufe de su color. Se le mandó un gif; **todavía no dijo si quedó como quería**.
 - **Duda abierta:** así no se puede fallar, y los bots lo resuelven en menos de 4 segundos. Se propuso sumar un tiempo límite si resulta muy fácil; sin decidir.
