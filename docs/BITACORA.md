@@ -13,7 +13,7 @@ siga sin haber visto el chat.
 
 ## Dónde estamos (actualizado: 29/12/2026)
 - `main` tiene la **v0.12** (soporte de mandos).
-- Los cambios de Lautaro están en la rama `local/modos-nuevos` (en la sesión en la nube, `local/modos-nuevos-l6eu2t`), **a prueba y sin pasar a `main`**: íconos de modo, corte de luz, esponja, cables y servidor de a dos.
+- Los cambios de Lautaro están en GitHub en la rama `local/modos-nuevos-l6eu2t`, **a prueba y sin pasar a `main`**: íconos de modo, corte de luz, esponja, cables y servidor de a dos.
 - **Falta:** que los prueben personas (y con mandos) y decidir qué queda.
 
 ---
@@ -25,6 +25,7 @@ siga sin haber visto el chat.
 - **Trabajar entre varios:** preguntó si otra cuenta de Claude podía escribir en el mismo chat. No se puede; cada uno usa su Claude sobre el repo, en ramas separadas.
 - **Sesión en la nube:** el chat pasó de su PC a la nube para seguirlo desde otros dispositivos. Ahí no está instalado Godot ni están los zips de `backups/`.
 - **Esta bitácora:** pidió llevar registro de las charlas en el repo para que el resto del equipo tenga el contexto y no solo los cambios.
+- **Subida a GitHub:** autorizó subir la rama aparte con la bitácora y los cambios del juego, para que el equipo pueda verlos y probarlos. `main` no se toca.
 
 ## 28/12/2026 — Lautaro
 - **Punto de partida:** había hecho cambios que perdió al formatear la PC y pidió rehacerlos a partir de su descripción: íconos en los modos, 1 contra 1 con pantalla dividida, sabotaje, corte de luz tipo Among Us, limpiar con esponja, reparar cables y una máquina que se arregla entre los dos. Se rehízo todo.

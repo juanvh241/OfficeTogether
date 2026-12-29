@@ -8,8 +8,8 @@ Formato de cada entrada: **qué se hizo → por qué/qué decidió el equipo →
 
 ---
 
-## Sin versión (rama local `local/modos-nuevos`) — Corte de luz, minijuegos nuevos, servidor de a dos e íconos de modo
-- **Estado: a prueba, sin subir a GitHub.** Lautaro lo había hecho en su PC y lo perdió al formatearla; se rehízo de cero a partir de su descripción. Lo que no estaba definido se decidió acá y está marcado como *(a validar)*.
+## Sin versión (rama `local/modos-nuevos-l6eu2t`) — Corte de luz, minijuegos nuevos, servidor de a dos e íconos de modo
+- **Estado: a prueba, en una rama aparte de GitHub, sin pasar a `main`.** Lautaro lo había hecho en su PC y lo perdió al formatearla; se rehízo de cero a partir de su descripción. Lo que no estaba definido se decidió acá y está marcado como *(a validar)*.
 - **Selector de modos:** las tarjetas ahora tienen ícono (`ModeIcon`): infinito (∞) y niveles (escalera con bandera).
 - **Corte de luz** (`mod.blackout`): evento nuevo; todo oscuro salvo un círculo alrededor de cada jugador. Entra en el sorteo del infinito; los niveles no cambian.
 - **Minijuegos:** limpiar con **esponja** (moverla y frotar 3 manchas marrones, 7 s) y reparar **cables** (llevar cada cable al enchufe de su color). Salen al azar junto con los anteriores, también en los niveles.
