@@ -14,6 +14,7 @@ Juego cooperativo 2D de dos jugadores en Godot 4.7.2 (game jam de 48 h). **Antes
 Volver atrás: `tools\restore.ps1 -List` / `-Number N [-InPlace]` (ver `docs/BACKUPS.md`).
 
 ## Reglas del equipo
+- **Bitácora:** al empezar, leé `docs/BITACORA.md` (qué se habló en los chats de cada integrante). Al cerrar cada tarea o charla con pedidos, decisiones o dudas, sumá el resumen con fecha y autor en la entrada del día (lo más nuevo arriba), actualizá "Dónde estamos" y commitealo. El repo es público: sin datos personales.
 - Hablar en español rioplatense (voseo) y avisar con claridad qué se probó y qué no.
 - **No exportar builds** salvo que el equipo lo pida. Cuando se pida, usar el comando de `docs/CONTEXTO.md` §11 y guardar el zip en `build/`.
 - No tocar el récord/ajustes reales: las pruebas usan `Game.persist_enabled = false`.
